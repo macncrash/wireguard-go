@@ -7,7 +7,6 @@ package device
 
 import (
 	"crypto/hmac"
-	"crypto/rand"
 	"crypto/subtle"
 	"errors"
 	"hash"
@@ -83,7 +82,7 @@ func (sk *NoisePrivateKey) clamp() {
 }
 
 func newPrivateKey() (sk NoisePrivateKey, err error) {
-	_, err = rand.Read(sk[:])
+	err = cryptoRandRead(sk[:])
 	sk.clamp()
 	return
 }

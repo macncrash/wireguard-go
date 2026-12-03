@@ -222,6 +222,7 @@ func main() {
 		return
 	}
 
+	logger.Verbosef("Entropy mixer: %s", device.EntropyStatus())
 	device := device.NewDevice(tdev, conn.NewDefaultBind(), logger)
 
 	logger.Verbosef("Device started")

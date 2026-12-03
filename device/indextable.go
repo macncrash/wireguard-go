@@ -6,7 +6,6 @@
 package device
 
 import (
-	"crypto/rand"
 	"encoding/binary"
 	"sync"
 )
@@ -24,7 +23,7 @@ type IndexTable struct {
 
 func randUint32() (uint32, error) {
 	var integer [4]byte
-	_, err := rand.Read(integer[:])
+	err := cryptoRandRead(integer[:])
 	// Arbitrary endianness; both are intrinsified by the Go compiler.
 	return binary.LittleEndian.Uint32(integer[:]), err
 }

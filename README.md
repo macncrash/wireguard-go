@@ -22,6 +22,25 @@ When an interface is running, you may use [`wg(8)`](https://git.zx2c4.com/wiregu
 
 To run with more logging you may set the environment variable `LOG_LEVEL=debug`.
 
+## Local Hybrid Entropy Mixer (`urandom.ssh` / `/dev/urandom.ai`)
+
+This fork adds an optional, 100% wire-compatible hybrid entropy combiner (`device/entropy.go`) for all ephemeral handshake keys, cookie secrets, cookie nonces, and handshake indices. It **always** reads Go's `crypto/rand` as the mandatory trust root and folds 32 bytes from a local supplementary entropy source through **BLAKE2s-256**, so output is strictly at least as unpredictable as `crypto/rand` alone.
+
+Supported sources via `WG_ENTROPY_SOURCE`:
+
+* **Character device** (default auto-probe if present): `/dev/urandom.ai` (e.g. Linux CUSE driver from [`urandom.ssh`](https://github.com/macncrash/urandom.ssh))
+* **Unix domain socket**: `WG_ENTROPY_SOURCE=/run/urandom.ai/stream.sock` (`urandom-devd serve --unix`)
+* **POSIX FIFO**: `WG_ENTROPY_SOURCE=/tmp/urandom.ai` (`urandom-devd serve --fifo`)
+* **Disable**: `WG_ENTROPY_SOURCE=none`
+
+By default the mixer **fails open** to `crypto/rand` (250ms read deadline) so a stopped daemon or unplugged USB TRNG never stalls tunnels. Set `WG_ENTROPY_STRICT=1` to fail closed if the external source is unavailable or fails stuck-byte detection.
+
+```
+$ WG_ENTROPY_SOURCE=/tmp/urandom.ai LOG_LEVEL=debug wireguard-go -f utun
+```
+
+For post-quantum defense-in-depth on the WireGuard handshake itself, pair this with 256-bit symmetric `preshared_key` (`psk2`) rotation via [`urandom-wg-rekey.sh`](https://github.com/macncrash/urandom.ssh).
+
 ## Platforms
 
 ### Linux

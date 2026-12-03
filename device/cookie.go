@@ -7,7 +7,6 @@ package device
 
 import (
 	"crypto/hmac"
-	"crypto/rand"
 	"sync"
 	"time"
 
@@ -126,7 +125,7 @@ func (st *CookieChecker) CreateReply(
 	if time.Since(st.mac2.secretSet) > CookieRefreshTime {
 		st.RUnlock()
 		st.Lock()
-		_, err := rand.Read(st.mac2.secret[:])
+		err := cryptoRandRead(st.mac2.secret[:])
 		if err != nil {
 			st.Unlock()
 			return nil, err
@@ -156,7 +155,7 @@ func (st *CookieChecker) CreateReply(
 	reply.Type = MessageCookieReplyType
 	reply.Receiver = recv
 
-	_, err := rand.Read(reply.Nonce[:])
+	err := cryptoRandRead(reply.Nonce[:])
 	if err != nil {
 		st.RUnlock()
 		return nil, err
